@@ -152,4 +152,24 @@ S.forEach((sl,n)=>{const r=R[n];
  sl.querySelector(".body").insertAdjacentHTML("afterbegin",`<div class="extra"><label>Pessoas <input type="number" min="1" max="100" value="${r.rende}"></label><button class="cozinha">👩‍🍳 Modo cozinha</button><button class="add">🛒 Pôr na lista</button></div>`);
  const spans=sl.querySelectorAll("ul span"),custo=sl.querySelector(".stats b");
  sl.querySelector(".extra input").oninput=e=>{const f=e.target.value/r.rende;if(!(f>0))return;spans.forEach((x,k)=>x.textContent=escala(r.ing[k],f));custo.textContent="~"+brl(r.valor*f);
-  const st=sl.querySelectorAll(".stats d
+  const st=sl.querySelectorAll(".stats div");st[1].innerHTML=`<b>${e.target.value}</b>pessoas`;if(lista[n])lista[n]=[...spans].map(x=>x.textContent)};
+ sl.querySelectorAll("ol li").forEach(li=>{const t=li.textContent,m=t.match(/1h30|(\d+) (minutos|min|horas|hora)/);li.innerHTML=`<div>${t}</div>`;
+  if(m){const seg=m[0]=="1h30"?5400:m[1]*(m[2][0]=="h"?3600:60);li.firstChild.insertAdjacentHTML("beforeend",`<button data-s="${seg}">⏲ Timer ${m[0]}</button>`)}});
+ sl.querySelector(".cozinha").onclick=()=>passo(n,0);
+ sl.querySelector(".add").onclick=e=>{lista[n]=[...spans].map(x=>x.textContent);e.target.textContent="✓ Na lista"}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b||b.t)return;const fim=Date.now()+b.dataset.s*1000;
+ b.t=setInterval(()=>{const q=Math.max(0,Math.round((fim-Date.now())/1000));b.textContent=`⏲ ${q/60|0}:${String(q%60).padStart(2,"0")}`;if(!q){clearInterval(b.t);b.t=0;b.textContent="🔔 Pronto!";navigator.vibrate&&navigator.vibrate([500,200,500])}},500)});
+function passo(n,k){const r=R[n],W=cz.firstElementChild;cz.classList.add("on");
+ W.innerHTML=`<h2>${r.nome}</h2>Passo ${k+1} de ${r.prep.length}<p>${r.prep[k]}</p><div class="chips"><button>Voltar passo</button><button>Próximo passo</button><button>Sair</button></div>`;
+ const[a,b,c]=W.querySelectorAll("button");a.onclick=()=>passo(n,Math.max(0,k-1));b.onclick=()=>passo(n,Math.min(r.prep.length-1,k+1));c.onclick=()=>cz.classList.remove("on")}
+const nav=document.querySelector("nav");nav.style.zIndex=9;
+nav.insertAdjacentHTML("afterbegin",'<button id="bh" aria-label="Início">⌂</button>');nav.insertAdjacentHTML("beforeend",'<button id="bl" aria-label="Lista de compras">🛒</button>');
+const fecha=()=>document.querySelectorAll(".over").forEach(o=>o.classList.remove("on"));
+bh.onclick=()=>{fecha();home.classList.add("on")};
+bl.onclick=()=>{fecha();lt.classList.add("on");const t=Object.entries(lista).map(([n,i])=>`*${R[n].nome}*\n- ${i.join("\n- ")}`).join("\n\n");
+ lt.firstElementChild.innerHTML=`<h1>Lista de compras</h1><p style="white-space:pre-line">${t.replace(/\*/g,"")||"Toque em “Pôr na lista” numa receita."}</p>${t?`<br><a class="yt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Enviar no WhatsApp</a>`:""}`};
+[ant,prox].forEach(b=>b.addEventListener("click",fecha));idx.addEventListener("change",fecha);
+const livre=()=>!document.querySelector(".over.on"),k0=onkeydown,t0=ontouchend;
+onkeydown=e=>{if(livre()&&e.target.tagName!="INPUT")k0(e)};ontouchend=e=>{if(livre())t0(e)};
+</script>
+</body></html>
